@@ -1,0 +1,88 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package mx.tecnm.restaurante.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import mx.tecnm.restaurante.database.DatabaseConnection;
+import mx.tecnm.restaurante.model.Producto;
+
+public class ProductoDAO {
+
+    public List<Producto> obtenerTodos() throws SQLException {
+        String sql = """
+                SELECT id_producto, nombre, precio, disponibilidad
+                FROM restaurante.producto
+                ORDER BY nombre
+                """;
+
+        List<Producto> productos = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                productos.add(mapear(resultSet));
+            }
+        }
+        return productos;
+    }
+    
+        public List<Producto> obtenerDisponibles() throws SQLException {
+        String sql = """
+                SELECT id_producto, nombre, precio, disponibilidad
+                FROM restaurante.producto
+                WHERE disponibilidad = true
+                ORDER BY nombre
+                """;
+
+        List<Producto> productos = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                productos.add(mapear(resultSet));
+            }
+        }
+        return productos;
+    }
+
+    public Producto buscarPorId(int id) throws SQLException {
+        String sql = """
+                SELECT id_producto, nombre, precio, disponibilidad
+                FROM restaurante.producto
+                WHERE id_producto = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return mapear(resultSet);
+                }
+                return null;
+            }
+        }
+    }
+
+    // Convierte la fila actual del ResultSet en un objeto Producto
+    private Producto mapear(ResultSet resultSet) throws SQLException {
+        return new Producto(
+                resultSet.getInt("id_producto"),
+                resultSet.getString("nombre"),
+                resultSet.getBigDecimal("precio"),
+                resultSet.getBoolean("disponibilidad"));
+    }
+}

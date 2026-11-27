@@ -76,6 +76,25 @@ public class ProductoDAO {
             }
         }
     }
+    
+        public boolean actualizarDisponibilidad(int idProducto, boolean disponible)
+            throws SQLException {
+        String sql = """
+                UPDATE restaurante.producto
+                SET disponibilidad = ?
+                WHERE id_producto = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setBoolean(1, disponible);
+            statement.setInt(2, idProducto);
+
+            int filas = statement.executeUpdate();
+            return filas > 0;
+        }
+    }
 
     // Convierte la fila actual del ResultSet en un objeto Producto
     private Producto mapear(ResultSet resultSet) throws SQLException {

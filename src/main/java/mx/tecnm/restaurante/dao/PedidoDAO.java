@@ -46,6 +46,20 @@ public class PedidoDAO {
         return pedidos;
     }
     
+    public boolean existe(int idPedido) throws SQLException {
+        String sql = "SELECT 1 FROM restaurante.pedido WHERE id_pedido = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, idPedido);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+    
     public BigDecimal obtenerTotal(int idPedido) throws SQLException {
         String sql = "SELECT restaurante.calcular_total_pedido(?) AS total";
 
@@ -103,5 +117,42 @@ public class PedidoDAO {
             }
         }
         return historial;
+    }
+    
+        // Recibe la Connection de la transacción: no abre ni cierra conexiones
+    public int insertar(Connection connection, int idCliente, int idEmpleado,
+                        String observaciones) throws SQLException {
+        String sql = """
+                INSERT INTO restaurante.pedido
+                    (id_cliente, id_empleado, fecha, hora, total, estado, observaciones)
+                VALUES (?, ?, CURRENT_DATE, CURRENT_TIME, 0, 'PENDIENTE', ?)
+                RETURNING id_pedido
+                """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idCliente);
+            statement.setInt(2, idEmpleado);
+            statement.setString(3, observaciones);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt("id_pedido");
+            }
+        }
+    }
+
+    // Calcula el total con la función de la P8, dentro de la misma transacción
+    public void actualizarTotal(Connection connection, int idPedido) throws SQLException {
+        String sql = """
+                UPDATE restaurante.pedido
+                SET total = restaurante.calcular_total_pedido(?)
+                WHERE id_pedido = ?
+                """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, idPedido);
+            statement.setInt(2, idPedido);
+            statement.executeUpdate();
+        }
     }
 }

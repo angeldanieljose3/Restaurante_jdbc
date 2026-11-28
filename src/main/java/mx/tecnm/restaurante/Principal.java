@@ -11,9 +11,12 @@ import mx.tecnm.restaurante.dao.PedidoDAO;
 import mx.tecnm.restaurante.dao.ProductoDAO;
 import mx.tecnm.restaurante.database.DatabaseConnection;
 import mx.tecnm.restaurante.model.Cliente;
+import mx.tecnm.restaurante.model.DetallePedido;
 import mx.tecnm.restaurante.model.HistorialEstado;
 import mx.tecnm.restaurante.model.Pedido;
 import mx.tecnm.restaurante.model.Producto;
+import mx.tecnm.restaurante.service.PedidoService;
+import mx.tecnm.restaurante.view.MenuConsola;
 
 public class Principal {
     
@@ -27,8 +30,10 @@ public class Principal {
     // probarObtenerPedidos();
     // probarObtenerTotal();
     // probarCambioEstado();
+    // probarTransaccion();
+    new MenuConsola().iniciar();
 }
-
+    
     public static void primeraConsulta() {
         String sql = """
                 SELECT
@@ -236,5 +241,31 @@ public class Principal {
         mensaje = mensaje.substring(0, salto);
     }
     return mensaje.replaceFirst("^ERROR:\\s*", "");
+}
+    
+    private static void probarTransaccion() {
+    PedidoService servicio = new PedidoService();
+    PedidoDAO pedidoDAO = new PedidoDAO();
+    int idCliente = 1;
+    int idEmpleado = 1;
+
+    // Caso 7: pedido correcto -> COMMIT
+    try {
+        int id = servicio.registrarPedido(idCliente, idEmpleado, "Prueba JDBC transaccion",
+                List.of(new DetallePedido(1, 2), new DetallePedido(5, 1)));
+        System.out.println("Pedido " + id + " registrado. Total: $" + pedidoDAO.obtenerTotal(id));
+    } catch (SQLException e) {
+        System.err.println("Error de base de datos: " + e.getMessage());
+    }
+
+    // Caso 8: producto 1 con cantidad 2 y producto 2 con cantidad 0 -> ROLLBACK
+    try {
+        int id = servicio.registrarPedido(idCliente, idEmpleado, "Prueba JDBC rollback",
+                List.of(new DetallePedido(1, 2), new DetallePedido(2, 0)));
+        System.out.println("Pedido " + id + " registrado, no debió ocurrir");
+    } catch (SQLException e) {
+        System.out.println("Pedido NO registrado (rollback). SQLState: " + e.getSQLState());
+        System.out.println("Detalle: " + e.getMessage().split("\n")[0]);
+    }
 }
 }

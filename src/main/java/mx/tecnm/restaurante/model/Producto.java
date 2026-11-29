@@ -12,6 +12,7 @@ public class Producto {
     private String nombre;
     private BigDecimal precio;
     private boolean disponible;
+    private String categoria;    
 
     public Producto() { }
 
@@ -20,6 +21,12 @@ public class Producto {
         this.nombre = nombre;
         this.precio = precio;
         this.disponible = disponible;
+    }
+    
+    public Producto(int id, String nombre, BigDecimal precio, boolean disponible,
+                    String categoria) {
+        this(id, nombre, precio, disponible);
+        this.categoria = categoria;
     }
 
     public int getId() { return id; }
@@ -33,6 +40,9 @@ public class Producto {
 
     public boolean isDisponible() { return disponible; }
     public void setDisponible(boolean disponible) { this.disponible = disponible; }
+       
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
 
     @Override
     public String toString() {

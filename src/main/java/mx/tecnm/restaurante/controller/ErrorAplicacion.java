@@ -29,7 +29,16 @@ public class ErrorAplicacion extends Exception {
         String estado = (e.getSQLState() == null) ? "" : e.getSQLState();
         String mensaje;
         switch (estado) {
-            case "23505" -> mensaje = "Ya existe un registro con esos datos (por ejemplo, el correo o el telefono).";
+            case "23505" -> {
+                String detalle = (e.getMessage() == null) ? "" : e.getMessage();
+                if (detalle.contains("correo")) {
+                    mensaje = "Ya existe un registro con ese correo.";
+                } else if (detalle.contains("telefono")) {
+                    mensaje = "Ya existe un registro con ese teléfono.";
+                } else {
+                    mensaje = "Ya existe un registro con esos datos.";
+                }
+            }
             case "23514" -> mensaje = "Algun dato no cumple las reglas del sistema (por ejemplo, la cantidad debe ser mayor a 0).";
             case "23503" -> mensaje = "El registro hace referencia a un dato que no existe (cliente, empleado o producto).";
             case "23502" -> mensaje = "Falta un dato obligatorio.";

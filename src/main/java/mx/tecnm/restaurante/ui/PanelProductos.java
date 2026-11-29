@@ -33,8 +33,9 @@ public class PanelProductos extends javax.swing.JPanel {
         DefaultTableModel modelo = (DefaultTableModel) tblProductos.getModel();
         modelo.setRowCount(0);
         for (Producto p : productos) {
-            modelo.addRow(new Object[]{
-                p.getId(), p.getNombre(), p.getPrecio(), p.isDisponible() ? "Sí" : "No"});
+                modelo.addRow(new Object[]{
+                p.getId(), p.getNombre(), p.getCategoria(), p.getPrecio(),
+                p.isDisponible() ? "Sí" : "No"});
         }
         lblEstado.setText(productos.size() + " producto(s)");
     }
@@ -69,12 +70,13 @@ public class PanelProductos extends javax.swing.JPanel {
         tblProductos = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
         lblEstado = new javax.swing.JLabel();
+        btnCambiarDisponibilidad = new javax.swing.JButton();
 
         setLayout(new java.awt.BorderLayout());
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createTitledBorder("Busqueda")));
 
-        lblId.setText("ID del producto:");
+        lblId.setText("ID o Nombre del producto");
         jPanel1.add(lblId);
 
         txtBuscar.setColumns(5);
@@ -101,11 +103,11 @@ public class PanelProductos extends javax.swing.JPanel {
 
             },
             new String [] {
-                "ID", "Nombre", "Precio", "Disponible"
+                "ID", "Nombre", "Categoria", "Precio", "Disponible"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false
+                false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -119,27 +121,28 @@ public class PanelProductos extends javax.swing.JPanel {
         lblEstado.setText("jLabel1");
         jPanel2.add(lblEstado);
 
+        btnCambiarDisponibilidad.setText("Cambiar disponibilidad");
+        btnCambiarDisponibilidad.addActionListener(this::btnCambiarDisponibilidadActionPerformed);
+        jPanel2.add(btnCambiarDisponibilidad);
+
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarActionPerformed
         // TODO add your handling code here:
+        btnBuscarActionPerformed(evt);
     }//GEN-LAST:event_txtBuscarActionPerformed
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
         // TODO add your handling code here:
-         String texto = txtBuscar.getText().trim();
+        String texto = txtBuscar.getText().trim();
         if (texto.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Escribe el ID del producto.",
+            JOptionPane.showMessageDialog(this, "Escribe un ID o parte del nombre.",
                     "Búsqueda", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         try {
-            int id = Integer.parseInt(texto);
-            cargarTabla(List.of(productoController.buscarPorId(id)));
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "El ID debe ser un número entero.",
-                    "Búsqueda", JOptionPane.WARNING_MESSAGE);
+            cargarTabla(productoController.buscar(texto));
         } catch (ErrorAplicacion e) {
             mostrarError(e);
         }
@@ -159,9 +162,39 @@ public class PanelProductos extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_btnDisponiblesActionPerformed
 
+    private void btnCambiarDisponibilidadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCambiarDisponibilidadActionPerformed
+        // TODO add your handling code here:
+        int fila = tblProductos.getSelectedRow();
+        if (fila < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un producto de la tabla.",
+                    "Disponibilidad", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int filaModelo = tblProductos.convertRowIndexToModel(fila);
+        DefaultTableModel modelo = (DefaultTableModel) tblProductos.getModel();
+        int id = (Integer) modelo.getValueAt(filaModelo, 0);
+        String nombre = (String) modelo.getValueAt(filaModelo, 1);
+        boolean disponibleActual = "Sí".equals(modelo.getValueAt(filaModelo, 4));
+
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Marcar \"" + nombre + "\" como "
+                + (disponibleActual ? "NO disponible" : "disponible") + "?",
+                "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            productoController.cambiarDisponibilidad(id, !disponibleActual);
+            cargarTodos();
+        } catch (ErrorAplicacion e) {
+            mostrarError(e);
+        }
+    }//GEN-LAST:event_btnCambiarDisponibilidadActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscar;
+    private javax.swing.JButton btnCambiarDisponibilidad;
     private javax.swing.JButton btnDisponibles;
     private javax.swing.JButton btnTodos;
     private javax.swing.JPanel jPanel1;

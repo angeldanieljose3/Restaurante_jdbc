@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package mx.tecnm.restaurante.view;
+package mx.tecnm.restaurante.ui;
 
 import java.util.ArrayList;
 import java.util.List;

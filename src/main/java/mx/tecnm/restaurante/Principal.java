@@ -16,7 +16,9 @@ import mx.tecnm.restaurante.model.HistorialEstado;
 import mx.tecnm.restaurante.model.Pedido;
 import mx.tecnm.restaurante.model.Producto;
 import mx.tecnm.restaurante.service.PedidoService;
-import mx.tecnm.restaurante.view.MenuConsola;
+import mx.tecnm.restaurante.ui.MenuConsola;
+import javax.swing.UIManager;
+import mx.tecnm.restaurante.ui.VentanaPrincipal;
 
 public class Principal {
     
@@ -31,8 +33,15 @@ public class Principal {
     // probarObtenerTotal();
     // probarCambioEstado();
     // probarTransaccion();
-    new MenuConsola().iniciar();
-}
+    // new MenuConsola().iniciar();   // El menu de preubas de la pratica 9
+    
+    try {
+            UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
+        } catch (Exception e) {
+            System.err.println("No se pudo aplicar el tema: " + e.getMessage());
+        }
+        java.awt.EventQueue.invokeLater(() -> new VentanaPrincipal().setVisible(true));
+    }
     
     public static void primeraConsulta() {
         String sql = """

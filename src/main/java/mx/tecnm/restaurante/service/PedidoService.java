@@ -19,8 +19,8 @@ public class PedidoService {
 
     public int registrarPedido(int idCliente, int idEmpleado, String observaciones,
                                List<DetallePedido> detalles) throws SQLException {
-        if (detalles == null || detalles.isEmpty()) {
-            throw new IllegalArgumentException("El pedido debe tener al menos un producto");
+        if (detalles == null || detalles.size() < 2) {
+            throw new IllegalArgumentException("El pedido debe tener al menos dos productos");
         }
 
         try (Connection connection = DatabaseConnection.getConnection()) {

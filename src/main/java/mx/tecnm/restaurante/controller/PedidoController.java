@@ -12,10 +12,15 @@ import mx.tecnm.restaurante.model.DetallePedido;
 import mx.tecnm.restaurante.model.HistorialEstado;
 import mx.tecnm.restaurante.model.Pedido;
 import mx.tecnm.restaurante.service.PedidoService;
+import mx.tecnm.restaurante.dao.EmpleadoDAO;
+import mx.tecnm.restaurante.model.Empleado;
 
 public class PedidoController {
 
+    public record Conteo(int pedidos, int detalles) { }
+
     private final PedidoDAO pedidoDAO = new PedidoDAO();
+    private final EmpleadoDAO empleadoDAO = new EmpleadoDAO();
     private final PedidoService pedidoService = new PedidoService();
 
     public List<Pedido> listarPedidos() throws ErrorAplicacion {
@@ -67,6 +72,23 @@ public class PedidoController {
     private void verificarExiste(int idPedido) throws SQLException, ErrorAplicacion {
         if (!pedidoDAO.existe(idPedido)) {
             throw new ErrorAplicacion("No existe el pedido " + idPedido);
+        }
+    }
+    
+     public Conteo obtenerConteo() throws ErrorAplicacion {
+        try {
+            int[] valores = pedidoDAO.obtenerConteo();
+            return new Conteo(valores[0], valores[1]);
+        } catch (SQLException e) {
+            throw ErrorAplicacion.desde(e);
+        }
+    }
+
+    public List<Empleado> listarEmpleados() throws ErrorAplicacion {
+        try {
+            return empleadoDAO.obtenerTodos();
+        } catch (SQLException e) {
+            throw ErrorAplicacion.desde(e);
         }
     }
 }

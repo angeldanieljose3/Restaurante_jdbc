@@ -119,9 +119,9 @@ public class PedidoDAO {
         return historial;
     }
     
-        // Recibe la Connection de la transacción: no abre ni cierra conexiones
+    // Recibe la Connection de la transacción: no abre ni cierra conexiones
     public int insertar(Connection connection, int idCliente, int idEmpleado,
-                        String observaciones) throws SQLException {
+        String observaciones) throws SQLException {
         String sql = """
                 INSERT INTO restaurante.pedido
                     (id_cliente, id_empleado, fecha, hora, total, estado, observaciones)
@@ -138,6 +138,22 @@ public class PedidoDAO {
                 resultSet.next();
                 return resultSet.getInt("id_pedido");
             }
+        }
+    }
+    
+    // Devuelve {número de pedidos, número de detalles} para verificar el rollback
+    public int[] obtenerConteo() throws SQLException {
+        String sql = """
+                SELECT (SELECT COUNT(*) FROM restaurante.pedido) AS pedidos,
+                       (SELECT COUNT(*) FROM restaurante.detalle_pedido) AS detalles
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            resultSet.next();
+            return new int[]{resultSet.getInt("pedidos"), resultSet.getInt("detalles")};
         }
     }
 

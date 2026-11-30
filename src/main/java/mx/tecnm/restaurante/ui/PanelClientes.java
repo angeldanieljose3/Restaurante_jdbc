@@ -172,23 +172,7 @@ public class PanelClientes extends javax.swing.JPanel {
         add(jPanel3, java.awt.BorderLayout.CENTER);
 
         lblEstado.setText("jLabel7");
-
-        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(500, 500, 500)
-                .addComponent(lblEstado)
-                .addContainerGap(506, Short.MAX_VALUE))
-        );
-        jPanel4Layout.setVerticalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(lblEstado)
-                .addContainerGap(68, Short.MAX_VALUE))
-        );
+        jPanel4.add(lblEstado);
 
         add(jPanel4, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents

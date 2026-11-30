@@ -83,6 +83,23 @@ public class PedidoController {
             throw ErrorAplicacion.desde(e);
         }
     }
+     
+     public List<Pedido> listarSinPago() throws ErrorAplicacion {
+        try {
+            return pedidoDAO.obtenerSinPago();
+        } catch (SQLException e) {
+            throw ErrorAplicacion.desde(e);
+        }
+    }
+
+    public BigDecimal obtenerTotalHistorico(int idPedido) throws ErrorAplicacion {
+        try {
+            verificarExiste(idPedido);
+            return pedidoDAO.obtenerTotalHistorico(idPedido);
+        } catch (SQLException e) {
+            throw ErrorAplicacion.desde(e);
+        }
+    }
 
     public List<Empleado> listarEmpleados() throws ErrorAplicacion {
         try {

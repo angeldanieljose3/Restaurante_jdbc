@@ -119,6 +119,61 @@ public class PedidoDAO {
         return historial;
     }
     
+    // Pedidos que aún no tienen pago y no están cancelados
+    public List<Pedido> obtenerSinPago() throws SQLException {
+        String sql = """
+                SELECT p.id_pedido,
+                       COALESCE(c.nombre || ' ' || c.apellido_paterno,
+                                'Venta de mostrador') AS cliente,
+                       (p.fecha + p.hora) AS fecha_hora,
+                       p.estado,
+                       p.total
+                FROM restaurante.pedido p
+                LEFT JOIN restaurante.cliente c ON c.id_cliente = p.id_cliente
+                WHERE p.estado <> 'CANCELADO'
+                  AND NOT EXISTS (SELECT 1 FROM restaurante.pago pg
+                                  WHERE pg.id_pedido = p.id_pedido)
+                ORDER BY p.id_pedido DESC
+                """;
+
+        List<Pedido> pedidos = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                pedidos.add(new Pedido(
+                        resultSet.getInt("id_pedido"),
+                        resultSet.getString("cliente"),
+                        resultSet.getObject("fecha_hora", LocalDateTime.class),
+                        resultSet.getString("estado"),
+                        resultSet.getBigDecimal("total")));
+            }
+        }
+        return pedidos;
+    }
+
+    // Total histórico: usa los precios guardados en el detalle del pedido
+    public BigDecimal obtenerTotalHistorico(int idPedido) throws SQLException {
+        String sql = """
+                SELECT COALESCE(SUM(cantidad * precio_unitario), 0) AS total
+                FROM restaurante.detalle_pedido
+                WHERE id_pedido = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, idPedido);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getBigDecimal("total");
+            }
+        }
+    }
+    
     // Recibe la Connection de la transacción: no abre ni cierra conexiones
     public int insertar(Connection connection, int idCliente, int idEmpleado,
         String observaciones) throws SQLException {

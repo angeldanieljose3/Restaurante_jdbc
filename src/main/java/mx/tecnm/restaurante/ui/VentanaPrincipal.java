@@ -33,6 +33,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelProductos1 = new mx.tecnm.restaurante.ui.PanelProductos();
         panelClientes1 = new mx.tecnm.restaurante.ui.PanelClientes();
         panelPedidos1 = new mx.tecnm.restaurante.ui.PanelPedidos();
+        panelPagos1 = new mx.tecnm.restaurante.ui.PanelPagos();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sistema Restaurante");
@@ -40,6 +41,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         jTabbedPane1.addTab("Productos", panelProductos1);
         jTabbedPane1.addTab("Clientes", panelClientes1);
         jTabbedPane1.addTab("Pedidos", panelPedidos1);
+        jTabbedPane1.addTab("Pagos", panelPagos1);
 
         getContentPane().add(jTabbedPane1, java.awt.BorderLayout.CENTER);
 
@@ -74,6 +76,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JTabbedPane jTabbedPane1;
     private mx.tecnm.restaurante.ui.PanelClientes panelClientes1;
+    private mx.tecnm.restaurante.ui.PanelPagos panelPagos1;
     private mx.tecnm.restaurante.ui.PanelPedidos panelPedidos1;
     private mx.tecnm.restaurante.ui.PanelProductos panelProductos1;
     // End of variables declaration//GEN-END:variables

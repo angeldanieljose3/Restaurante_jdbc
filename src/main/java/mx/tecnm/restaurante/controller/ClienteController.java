@@ -40,25 +40,24 @@ public class ClienteController {
     }
 
     // Si el texto tiene @ busca por correo; si es un número, por ID
+       // Número entero: busca por ID. Cualquier otro texto: clientes cuyo correo lo contenga.
     public List<Cliente> buscar(String texto) throws ErrorAplicacion {
-        String criterio = texto.trim();
+        String criterio = (texto == null) ? "" : texto.trim();
+        if (criterio.isEmpty()) {
+            throw new ErrorAplicacion("Escribe un ID o parte del correo.");
+        }
         try {
-            Cliente cliente;
-            if (criterio.contains("@")) {
-                cliente = clienteDAO.buscarPorCorreo(criterio);
-                if (cliente == null) {
-                    throw new ErrorAplicacion("No existe un cliente con el correo " + criterio);
-                }
+            List<Cliente> resultado;
+            if (criterio.matches("\\d{1,9}")) {
+                Cliente cliente = clienteDAO.buscarPorId(Integer.parseInt(criterio));
+                resultado = (cliente == null) ? List.of() : List.of(cliente);
             } else {
-                int id = Integer.parseInt(criterio);
-                cliente = clienteDAO.buscarPorId(id);
-                if (cliente == null) {
-                    throw new ErrorAplicacion("No existe un cliente con el id " + id);
-                }
+                resultado = clienteDAO.buscarPorTexto(criterio);
             }
-            return List.of(cliente);
-        } catch (NumberFormatException e) {
-            throw new ErrorAplicacion("Escribe un ID numérico o un correo completo.");
+            if (resultado.isEmpty()) {
+                throw new ErrorAplicacion("Escribe un ID, un nombre, un apellido o parte del correo.\".");
+            }
+            return resultado;
         } catch (SQLException e) {
             throw ErrorAplicacion.desde(e);
         }

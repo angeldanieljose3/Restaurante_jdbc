@@ -87,6 +87,30 @@ public class ClienteDAO {
             }
         }
     }
+    
+        public List<Cliente> buscarPorTexto(String texto) throws SQLException {
+        String sql = SELECT_BASE
+                + "WHERE concat_ws(' ', nombre, apellido_paterno, apellido_materno) ILIKE ? "
+                + "OR correo ILIKE ? "
+                + "ORDER BY id_cliente";
+
+        List<Cliente> clientes = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            String patron = "%" + texto + "%";
+            statement.setString(1, patron);
+            statement.setString(2, patron);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    clientes.add(mapear(resultSet));
+                }
+            }
+        }
+        return clientes;
+    }
 
     private Cliente mapear(ResultSet resultSet) throws SQLException {
         Cliente cliente = new Cliente();

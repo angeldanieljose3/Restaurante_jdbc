@@ -131,11 +131,11 @@ public class PanelClientes extends javax.swing.JPanel {
         jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Consulta"));
         jPanel3.setLayout(new java.awt.BorderLayout());
 
-        jLabel6.setText("ID o correo:");
+        jLabel6.setText("ID, Nombre o Correo");
         jPanel2.add(jLabel6);
 
         txtBuscar.setMinimumSize(new java.awt.Dimension(120, 26));
-        txtBuscar.setPreferredSize(new java.awt.Dimension(73, 26));
+        txtBuscar.setPreferredSize(new java.awt.Dimension(120, 26));
         txtBuscar.addActionListener(this::txtBuscarActionPerformed);
         jPanel2.add(txtBuscar);
 

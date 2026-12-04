@@ -40,6 +40,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Sistema Restaurante");
 
+        jTabbedPane1.addChangeListener(this::jTabbedPane1StateChanged);
         jTabbedPane1.addTab("Productos", panelProductos1);
         jTabbedPane1.addTab("Clientes", panelClientes1);
         jTabbedPane1.addTab("Pedidos", panelPedidos1);
@@ -51,6 +52,18 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jTabbedPane1StateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_jTabbedPane1StateChanged
+        // TODO add your handling code here:
+        java.awt.Component pestana = ((javax.swing.JTabbedPane) evt.getSource()).getSelectedComponent();
+        if (pestana instanceof PanelPedidos p) {
+            p.recargar();
+        } else if (pestana instanceof PanelPagos p) {
+            p.recargar();
+        } else if (pestana instanceof PanelEstados p) {
+            p.recargar();
+        }
+    }//GEN-LAST:event_jTabbedPane1StateChanged
 
     /**
      * @param args the command line arguments

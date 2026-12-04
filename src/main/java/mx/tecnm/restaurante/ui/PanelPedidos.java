@@ -38,7 +38,12 @@ public class PanelPedidos extends javax.swing.JPanel {
         }
     }
     
-        private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    public void recargar() {
+        cargarCombos();
+        cargarPedidos();
+    }
+    
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final ClienteController clienteController = new ClienteController();
     private final ProductoController productoController = new ProductoController();

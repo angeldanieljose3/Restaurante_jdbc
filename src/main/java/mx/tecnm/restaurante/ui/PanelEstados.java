@@ -31,7 +31,12 @@ public class PanelEstados extends javax.swing.JPanel {
         }
     }
     
-        private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    public void recargar() {
+        Pedido seleccionado = (Pedido) cboPedido.getSelectedItem();
+        cargarPedidos(seleccionado == null ? null : seleccionado.getId());
+    }
+    
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     private final PedidoController pedidoController = new PedidoController();
 

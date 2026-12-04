@@ -33,7 +33,21 @@ public class PanelPagos extends javax.swing.JPanel {
         }
     }
     
-        private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    public void recargar() {
+        Pedido seleccionado = (Pedido) cboPedido.getSelectedItem();
+        cargarPedidosSinPago();
+        if (seleccionado != null) {
+            for (int i = 0; i < cboPedido.getItemCount(); i++) {
+                if (cboPedido.getItemAt(i).getId() == seleccionado.getId()) {
+                    cboPedido.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+        cargarPagos();
+    }
+    
+    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final PedidoController pedidoController = new PedidoController();
     private final PagoController pagoController = new PagoController();
